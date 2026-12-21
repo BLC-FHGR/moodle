@@ -23,7 +23,10 @@
 define([
     'jquery',
     'core/chart_output_base',
-], function($, Base) {
+    'core/str',
+    'core/pending',
+    'core/log',
+], function($, Base, Str, Pending, Log) {
 
     /**
      * Render a chart as an HTML table.
@@ -62,6 +65,8 @@ define([
             hasLabel = labels.length > 0,
             series = c.getSeries(),
             seriesLabels,
+            thead = $('<thead>'),
+            tbody = $('<tbody>'),
             rowCount = series[0].getCount();
 
         // Identify the table.
@@ -75,7 +80,7 @@ define([
         // Write the column headers.
         node = $('<tr>');
         if (hasLabel) {
-            node.append($('<td>'));
+            node.append(this._makeLabelHeader());
         }
         series.forEach(function(serie) {
             node.append(
@@ -84,7 +89,8 @@ define([
                 .attr('scope', 'col')
             );
         });
-        tbl.append(node);
+        thead.append(node);
+        tbl.append(thead);
 
         // Write rows.
         for (var rowId = 0; rowId < rowCount; rowId++) {
@@ -104,10 +110,52 @@ define([
                 }
                 node.append($('<td>').text(value));
             }
-            tbl.append(node);
+            tbody.append(node);
         }
+        tbl.append(tbody);
 
         return tbl;
+    };
+
+    /**
+     * Builds the header of the column holding the row labels.
+     *
+     * The text is the title of the axis carrying the labels when the chart sets one, else a generic string.
+     *
+     * @protected
+     * @return {Jquery}
+     */
+    Output.prototype._makeLabelHeader = function() {
+        var c = this._chart,
+            header = $('<th>').attr('scope', 'col'),
+            axes,
+            label = null,
+            pendingPromise;
+
+        // Horizontal bar charts show their labels on the Y axis. Pie charts have no axes.
+        if (typeof c.getHorizontal === 'function' && c.getHorizontal()) {
+            axes = c.getYAxes();
+        } else {
+            axes = c.getXAxes();
+        }
+        if (axes[0]) {
+            label = axes[0].getLabel();
+        }
+        if (typeof label === 'string' && label.trim() !== '') {
+            return header.text(label.trim());
+        }
+
+        pendingPromise = new Pending('core/chart_output_htmltable:makeLabelHeader');
+        Str.getString('chartlabel', 'core').then(function(str) {
+            header.text(str);
+            return str;
+        }).catch(function(error) {
+            // The table stays usable without the header text.
+            Log.error(error);
+        }).finally(function() {
+            pendingPromise.resolve();
+        });
+        return header;
     };
 
     /** @override */

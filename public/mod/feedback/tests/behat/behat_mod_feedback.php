@@ -27,8 +27,9 @@
 
 require_once(__DIR__ . '/../../../../lib/behat/behat_base.php');
 
-use Behat\Gherkin\Node\TableNode as TableNode,
-    Behat\Mink\Exception\ExpectationException as ExpectationException;
+use Behat\Gherkin\Node\TableNode,
+    Behat\Mink\Exception\ElementNotFoundException,
+    Behat\Mink\Exception\ExpectationException;
 
 /**
  * Steps definitions related to mod_feedback.
@@ -146,31 +147,23 @@ class behat_mod_feedback extends behat_base {
     /**
      * Clicks on Show chart data to display chart data if not visible.
      *
+     * If the chart data is already shown, the button is named Hide chart data instead, and that button must exist.
+     *
      * @Then /^I show chart data for the "(?P<feedback_name_string>(?:[^"]|\\")*)" feedback$/
      * @param string $feedbackname name of the feedback for which chart data needs to be shown.
      */
     public function i_show_chart_data_for_the_feedback($feedbackname) {
+        $table = $this->find('table', $feedbackname);
 
-        $feedbackxpath = "//th[contains(normalize-space(string(.)), \"" . $feedbackname . "\")]/ancestor::table//" .
-            "div[contains(concat(' ', normalize-space(@class), ' '), ' chart-table ')]" .
-            "//p[contains(concat(' ', normalize-space(@class), ' '), ' chart-table-expand ') and ".
-            "//a[contains(normalize-space(string(.)), '".get_string('showchartdata')."')]]";
-
-        $charttabledataxpath = $feedbackxpath .
-            "/following-sibling::div[contains(concat(' ', normalize-space(@class), ' '), ' chart-table-data ')][1]";
-
-        // If chart data is not visible then expand.
-        $node = $this->get_selected_node("xpath_element", $charttabledataxpath);
-        if ($node) {
-            if ($node->getAttribute('aria-expanded') === 'false') {
-                $this->execute('behat_general::i_click_on_in_the', array(
-                    get_string('showchartdata'),
-                    'link',
-                    $feedbackxpath,
-                    'xpath_element'
-                ));
-            }
+        // The button is rendered with the table, so a short wait is enough when it is already expanded.
+        try {
+            $button = $this->find('button', get_string('showchartdata'), false, $table, self::get_reduced_timeout());
+        } catch (ElementNotFoundException $e) {
+            // Already expanded. Fail loudly if the "Hide chart data" button is missing too.
+            $this->find('button', get_string('hidechartdata'), false, $table);
+            return;
         }
+        $button->click();
     }
 
     /**

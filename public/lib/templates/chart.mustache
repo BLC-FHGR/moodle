@@ -26,20 +26,22 @@
     }
 }}
 <div class="chart-area" id="chart-area-{{uniqid}}">
-    <div class="chart-image" role="presentation" {{#withtable}}aria-describedby="chart-table-data-{{uniqid}}" {{/withtable}}></div>
+    <div class="chart-image" {{#withtable}}aria-hidden="true"{{/withtable}}></div>
     {{#withtable}}
         <div class="chart-table">
             <p class="chart-table-expand">
-                <a href="#" aria-controls="chart-table-data-{{uniqid}}" role="button">
+                <button type="button" class="btn btn-link p-0" aria-expanded="false"
+                        aria-controls="chart-table-data-{{uniqid}}">
                     {{#str}}showchartdata, moodle{{/str}}
-                </a>
+                </button>
             </p>
-            <div class="chart-table-data" id="chart-table-data-{{uniqid}}" role="complementary" aria-expanded="false"></div>
+            <div class="chart-table-data" id="chart-table-data-{{uniqid}}"></div>
         </div>
     {{/withtable}}
 </div>
 
 {{#js}}
+M.util.js_pending('core/chart:render-{{uniqid}}');
 require([
     'jquery',
     'core/chart_builder',
@@ -51,23 +53,31 @@ require([
         chartArea = $('#chart-area-' + uniqid),
         chartImage = chartArea.find('.chart-image'),
         chartTable = chartArea.find('.chart-table-data'),
-        chartLink = chartArea.find('.chart-table-expand a');
-    Builder.make(data).then(function(ChartInst) {
-        new Output(chartImage, ChartInst);
-        new OutputTable(chartTable, ChartInst);
-    });
+        chartLink = chartArea.find('.chart-table-expand button');
 
-    chartLink.on('click', function(e) {
-        e.preventDefault();
+    chartLink.on('click', function() {
         if (chartTable.is(':visible')) {
             chartTable.hide();
             chartLink.text({{#quote}}{{#str}}showchartdata, moodle{{/str}}{{/quote}});
-            chartTable.attr('aria-expanded', false);
+            chartLink.attr('aria-expanded', false);
         } else {
             chartTable.show();
             chartLink.text({{#quote}}{{#str}}hidechartdata, moodle{{/str}}{{/quote}});
-            chartTable.attr('aria-expanded', true);
+            chartLink.attr('aria-expanded', true);
         }
+    });
+
+    if (!data) {
+        // Nothing to draw, as in the template library preview.
+        M.util.js_complete('core/chart:render-' + uniqid);
+        return;
+    }
+
+    Builder.make(data).then(function(ChartInst) {
+        new Output(chartImage, ChartInst);
+        new OutputTable(chartTable, ChartInst);
+    }).always(function() {
+        M.util.js_complete('core/chart:render-' + uniqid);
     });
 });
 {{/js}}

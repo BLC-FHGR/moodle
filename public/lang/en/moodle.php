@@ -1064,6 +1064,7 @@ $string['htmlformat'] = 'Pretty HTML format';
 $string['changedpassword'] = 'Changed password';
 $string['changepassword'] = 'Change password';
 $string['changessaved'] = 'Changes saved';
+$string['chartlabel'] = 'Label';
 $string['check'] = 'Check';
 $string['checkactual'] = 'Actual';
 $string['checkerror'] = 'Error getting result of check \'{$a}\'. Check the browser console for more information.';

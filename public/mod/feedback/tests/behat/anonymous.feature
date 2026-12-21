@@ -90,6 +90,8 @@ Feature: Anonymous feedback
     # And I should not see "multichoice2" # TODO MDL-29303 do not show labels to users who can not edit feedback
     And I show chart data for the "multichoice2" feedback
     And I should see "Do you like our site?"
+    And "Yes" row "Label" column of "chart-output-htmltable" table should contain "Yes"
+    And "Yes" row "Responses" column of "chart-output-htmltable" table should contain "1 (50.00 %)"
     And I should see "1 (50.00 %)" in the "Yes" "table_row"
     And I should see "1 (50.00 %)" in the "No" "table_row"
     And I log out

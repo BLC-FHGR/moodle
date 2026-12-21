@@ -1,0 +1,10 @@
+issueNumber: MDL-90835
+notes:
+  core:
+    - message: >-
+        Chart data tables built by `core/chart_output_htmltable` now put the
+        header row in a `<thead>` and the data rows in a `<tbody>`. The first
+        header cell, which was an empty `<td>`, is now a `<th scope="col">`
+        naming the label column. Update CSS or JavaScript that relies on the old
+        structure, such as `.chart-output-htmltable tr:first-child td`.
+      type: changed

@@ -1,0 +1,13 @@
+issueNumber: MDL-66352
+notes:
+  core:
+    - message: >-
+        The `core/chart` template now renders the "Show chart data" toggle as a
+        `<button>` instead of a link with `role="button"`. Its `aria-expanded`
+        attribute moved from `.chart-table-data` to the button, and
+        `.chart-table-data` no longer has `role="complementary"`. When a chart
+        has a data table, `.chart-image` now has `aria-hidden="true"` instead of
+        `role="presentation"` and `aria-describedby`. Update Behat steps that
+        use `"Show chart data" "link"`, CSS or JavaScript that targets
+        `.chart-table-expand a`, and theme overrides of `core/chart`.
+      type: changed

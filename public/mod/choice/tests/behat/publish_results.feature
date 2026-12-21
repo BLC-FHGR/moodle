@@ -110,6 +110,7 @@ Feature: A teacher can choose one of 4 options for publishing choice results
     And I follow "Choice 1"
     And I should see "Responses"
 
+  @javascript @accessibility
   Scenario: Always show results to students
     Given the following "activity" exists:
       | activity | choice               |
@@ -129,4 +130,15 @@ Feature: A teacher can choose one of 4 options for publishing choice results
     And I log in as "student1"
     And I am on "Course 1" course homepage
     When I follow "Choice 1"
+    # The chart image has no accessible name to find it by, as it is hidden from assistive technology.
+    And the "aria-hidden" attribute of ".chart-image" "css_element" should contain "true"
+    And the "aria-expanded" attribute of "Show chart data" "button" should contain "false"
+    And "Option 1" "table_row" should not be visible
+    And I press "Show chart data"
+    And the "aria-expanded" attribute of "Hide chart data" "button" should contain "true"
     And I should see "Responses"
+    And "Option 1" "table_row" should be visible
+    And the page should meet accessibility standards
+    And I press "Hide chart data"
+    And the "aria-expanded" attribute of "Show chart data" "button" should contain "false"
+    And "Option 1" "table_row" should not be visible
